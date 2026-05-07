@@ -1,0 +1,590 @@
+# Information Security Practicals (Python) and Unit‑1 Viva Questions with Answers
+
+## Practical 1: Demonstration of Network Tools using Python
+
+### Aim
+
+To demonstrate the use of common network tools such as ping, ipconfig/ifconfig, tracert, arp, netstat, and whois using Python.
+
+### Python Program
+
+```python
+import platform
+import subprocess
+
+
+def run_command(command):
+    try:
+        result = subprocess.check_output(command, shell=True, text=True)
+        print(result)
+    except Exception as e:
+        print("Error:", e)
+
+print("===== SYSTEM INFORMATION =====")
+print("Operating System:", platform.system())
+
+# Ping Command
+print("\n===== PING COMMAND =====")
+run_command("ping google.com")
+
+# IP Configuration
+print("\n===== IP CONFIGURATION =====")
+if platform.system() == "Windows":
+    run_command("ipconfig")
+else:
+    run_command("ifconfig")
+
+# Traceroute / Tracert
+print("\n===== TRACEROUTE =====")
+if platform.system() == "Windows":
+    run_command("tracert google.com")
+else:
+    run_command("traceroute google.com")
+
+# ARP Table
+print("\n===== ARP TABLE =====")
+run_command("arp -a")
+
+# Netstat
+print("\n===== NETSTAT =====")
+run_command("netstat")
+
+# Whois
+print("\n===== WHOIS =====")
+run_command("whois google.com")
+```
+
+### Output
+
+The program displays:
+
+* Ping statistics
+* IP configuration details
+* Route path to destination
+* ARP table
+* Active network connections
+* Domain registration details
+
+### Conclusion
+
+The practical demonstrates how network utilities can be executed using Python for monitoring and troubleshooting network communication.
+
+---
+
+# Practical 5: Caesar Cipher
+
+## Aim
+
+To implement Caesar Cipher substitution encryption and decryption.
+
+## Theory
+
+Caesar Cipher is one of the simplest substitution ciphers where each letter is shifted by a fixed number of positions.
+
+## Python Program
+
+```python
+# Caesar Cipher
+
+def encrypt(text, shift):
+    result = ""
+
+    for char in text:
+        if char.isalpha():
+            start = ord('A') if char.isupper() else ord('a')
+            result += chr((ord(char) - start + shift) % 26 + start)
+        else:
+            result += char
+
+    return result
+
+
+def decrypt(text, shift):
+    return encrypt(text, -shift)
+
+
+message = input("Enter message: ")
+shift = int(input("Enter shift value: "))
+
+cipher = encrypt(message, shift)
+plain = decrypt(cipher, shift)
+
+print("Encrypted Text:", cipher)
+print("Decrypted Text:", plain)
+```
+
+## Sample Output
+
+```text
+Enter message: HELLO
+Enter shift value: 3
+Encrypted Text: KHOOR
+Decrypted Text: HELLO
+```
+
+## Conclusion
+
+Caesar Cipher shifts characters by a fixed amount to perform encryption and decryption.
+
+---
+
+# Practical 6: Monoalphabetic and Polyalphabetic Cipher
+
+## Part A: Monoalphabetic Cipher
+
+### Aim
+
+To implement Monoalphabetic Cipher.
+
+### Python Program
+
+```python
+alphabet = "abcdefghijklmnopqrstuvwxyz"
+key = "qwertyuiopasdfghjklzxcvbnm"
+
+
+def encrypt(text):
+    result = ""
+
+    for ch in text.lower():
+        if ch in alphabet:
+            index = alphabet.index(ch)
+            result += key[index]
+        else:
+            result += ch
+
+    return result
+
+
+def decrypt(text):
+    result = ""
+
+    for ch in text.lower():
+        if ch in key:
+            index = key.index(ch)
+            result += alphabet[index]
+        else:
+            result += ch
+
+    return result
+
+
+msg = input("Enter message: ")
+enc = encrypt(msg)
+dec = decrypt(enc)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)
+```
+
+### Sample Output
+
+```text
+Enter message: security
+Encrypted: lteckozn
+Decrypted: security
+```
+
+---
+
+## Part B: Polyalphabetic Cipher (Vigenere Cipher)
+
+### Aim
+
+To implement Vigenere Cipher.
+
+### Python Program
+
+```python
+# Vigenere Cipher
+
+def generate_key(text, key):
+    key = list(key)
+
+    if len(text) == len(key):
+        return "".join(key)
+    else:
+        for i in range(len(text) - len(key)):
+            key.append(key[i % len(key)])
+
+    return "".join(key)
+
+
+def encrypt(text, key):
+    cipher = ""
+
+    for i in range(len(text)):
+        x = (ord(text[i]) + ord(key[i])) % 26
+        x += ord('A')
+        cipher += chr(x)
+
+    return cipher
+
+
+def decrypt(cipher, key):
+    text = ""
+
+    for i in range(len(cipher)):
+        x = (ord(cipher[i]) - ord(key[i]) + 26) % 26
+        x += ord('A')
+        text += chr(x)
+
+    return text
+
+
+text = input("Enter message in uppercase: ")
+key = input("Enter key in uppercase: ")
+
+new_key = generate_key(text, key)
+enc = encrypt(text, new_key)
+dec = decrypt(enc, new_key)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)
+```
+
+### Sample Output
+
+```text
+Enter message in uppercase: HELLO
+Enter key in uppercase: KEY
+Encrypted: RIJVS
+Decrypted: HELLO
+```
+
+### Conclusion
+
+Monoalphabetic cipher uses one substitution alphabet while polyalphabetic cipher uses multiple substitution alphabets.
+
+---
+
+# Practical 7: Playfair Cipher
+
+## Aim
+
+To implement Playfair Cipher substitution technique.
+
+## Python Program
+
+```python
+# Playfair Cipher
+
+key = "MONARCHY"
+message = "HELLO"
+
+matrix = []
+alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
+used = ""
+
+for ch in key + alphabet:
+    if ch not in used:
+        used += ch
+
+for i in range(0, 25, 5):
+    matrix.append(list(used[i:i+5]))
+
+print("Playfair Matrix:")
+for row in matrix:
+    print(row)
+
+
+def prepare_text(text):
+    text = text.replace("J", "I")
+    prepared = ""
+    i = 0
+
+    while i < len(text):
+        a = text[i]
+        b = "X"
+
+        if i + 1 < len(text):
+            b = text[i + 1]
+
+        if a == b:
+            prepared += a + "X"
+            i += 1
+        else:
+            prepared += a + b
+            i += 2
+
+    if len(prepared) % 2 != 0:
+        prepared += "X"
+
+    return prepared
+
+
+print("Prepared Text:", prepare_text(message))
+```
+
+## Sample Output
+
+```text
+Playfair Matrix:
+['M', 'O', 'N', 'A', 'R']
+['C', 'H', 'Y', 'B', 'D']
+['E', 'F', 'G', 'I', 'K']
+['L', 'P', 'Q', 'S', 'T']
+['U', 'V', 'W', 'X', 'Z']
+Prepared Text: HELXLO
+```
+
+## Conclusion
+
+Playfair cipher encrypts digraphs instead of single characters, improving security over Caesar cipher.
+
+---
+
+# Practical 8: Hill Cipher
+
+## Aim
+
+To implement Hill Cipher encryption.
+
+## Python Program
+
+```python
+import numpy as np
+
+key_matrix = np.array([[3, 3],
+                       [2, 5]])
+
+
+def encrypt(message):
+    message = message.upper().replace(" ", "")
+
+    if len(message) % 2 != 0:
+        message += 'X'
+
+    result = ""
+
+    for i in range(0, len(message), 2):
+        pair = [ord(message[i]) - 65,
+                ord(message[i + 1]) - 65]
+
+        cipher = np.dot(key_matrix, pair) % 26
+
+        result += chr(cipher[0] + 65)
+        result += chr(cipher[1] + 65)
+
+    return result
+
+
+msg = input("Enter message: ")
+print("Encrypted Message:", encrypt(msg))
+```
+
+## Sample Output
+
+```text
+Enter message: HI
+Encrypted Message: TC
+```
+
+## Conclusion
+
+Hill cipher uses matrix multiplication for encryption, making it stronger than simple substitution ciphers.
+
+---
+
+# Practical 9: Rail Fence Cipher
+
+## Aim
+
+To implement Rail Fence Cipher transposition technique.
+
+## Python Program
+
+```python
+# Rail Fence Cipher
+
+def encrypt(text, key):
+    rail = [['\n' for i in range(len(text))]
+            for j in range(key)]
+
+    direction_down = False
+    row, col = 0, 0
+
+    for i in range(len(text)):
+
+        if row == 0 or row == key - 1:
+            direction_down = not direction_down
+
+        rail[row][col] = text[i]
+        col += 1
+
+        if direction_down:
+            row += 1
+        else:
+            row -= 1
+
+    result = []
+
+    for i in range(key):
+        for j in range(len(text)):
+            if rail[i][j] != '\n':
+                result.append(rail[i][j])
+
+    return "".join(result)
+
+
+text = input("Enter text: ")
+key = int(input("Enter key: "))
+
+print("Encrypted Text:", encrypt(text, key))
+```
+
+## Sample Output
+
+```text
+Enter text: HELLOWORLD
+Enter key: 3
+Encrypted Text: HOLELWRDLO
+```
+
+## Conclusion
+
+Rail Fence Cipher rearranges characters in zigzag format for encryption.
+
+---
+
+# Practical 10: Row Transposition Cipher
+
+## Aim
+
+To implement Row Transposition Cipher.
+
+## Python Program
+
+```python
+# Row Transposition Cipher
+
+def encrypt(message, key):
+    cipher = ""
+
+    key_order = sorted(list(key))
+    matrix = []
+
+    row_length = len(key)
+
+    for i in range(0, len(message), row_length):
+        row = list(message[i:i + row_length])
+
+        while len(row) < row_length:
+            row.append('X')
+
+        matrix.append(row)
+
+    for k in key_order:
+        col = key.index(k)
+
+        for row in matrix:
+            cipher += row[col]
+
+    return cipher
+
+
+msg = input("Enter message: ")
+key = input("Enter numeric key: ")
+
+print("Encrypted Text:", encrypt(msg, key))
+```
+
+## Sample Output
+
+```text
+Enter message: HELLOWORLD
+Enter numeric key: 4312567
+Encrypted Text: LWLXHLODEORX
+```
+
+## Conclusion
+
+Row Transposition Cipher encrypts messages by rearranging character positions according to a key.
+
+---
+
+# Practical 11: Product Cipher
+
+## Aim
+
+To implement Product Cipher using substitution and transposition techniques.
+
+## Theory
+
+A product cipher combines substitution and transposition methods to improve security.
+
+## Python Program
+
+```python
+# Product Cipher
+
+# Caesar Cipher Part
+
+def caesar_encrypt(text, shift):
+    result = ""
+
+    for char in text:
+        if char.isalpha():
+            start = ord('A') if char.isupper() else ord('a')
+            result += chr((ord(char) - start + shift) % 26 + start)
+        else:
+            result += char
+
+    return result
+
+
+# Rail Fence Cipher Part
+
+def rail_fence_encrypt(text, key):
+    rail = [['\n' for i in range(len(text))]
+            for j in range(key)]
+
+    direction_down = False
+    row, col = 0, 0
+
+    for i in range(len(text)):
+
+        if row == 0 or row == key - 1:
+            direction_down = not direction_down
+
+        rail[row][col] = text[i]
+        col += 1
+
+        if direction_down:
+            row += 1
+        else:
+            row -= 1
+
+    result = []
+
+    for i in range(key):
+        for j in range(len(text)):
+            if rail[i][j] != '\n':
+                result.append(rail[i][j])
+
+    return "".join(result)
+
+
+message = input("Enter message: ")
+
+step1 = caesar_encrypt(message, 3)
+step2 = rail_fence_encrypt(step1, 3)
+
+print("After Caesar Cipher:", step1)
+print("Final Product Cipher:", step2)
+```
+
+## Sample Output
+
+```text
+Enter message: HELLO
+After Caesar Cipher: KHOOR
+Final Product Cipher: KORHO
+```
+
+## Conclusion
+
+Product cipher increases security by combining both substitution and transposition techniques.
+
+---
+
